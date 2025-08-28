@@ -4,14 +4,14 @@
 2. Run tests, typecheck
 
    ```sh
-   yarn test
-   yarn typecheck
+   pnpm  test
+   pnpm typecheck
    ```
 
 3. Bump version:
 
    ```sh
-   yarn version
+   pnpm version
    ```
 
 4. Push everything:

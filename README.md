@@ -146,7 +146,7 @@ The tool supports various Claude models with different capabilities and pricing:
 ## Requirements
 
 - Node.js >= 22.0.0
-- Yarn >= 1.22.0
+- pnpm >= 10.15.0
 
 ## License
 
