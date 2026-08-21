@@ -1,0 +1,45 @@
+name: AI Code Review
+on: [pull_request]
+
+jobs:
+  ai-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Run AI Code Review & Parse Output
+        run: |
+          # Ultra-compact one-liner version (recommended for CI)
+          ai-pull-review-cli --mode localgit | bash -c "
+            input=\$(cat)
+            content=\$(echo \"\$input\" | sed -n '/=== Analysis Results ===/,/=======================/p' | sed '1d;\$d' | sed '/^[[:space:]]*$/d')
+            [ -z \"\$content\" ] && echo 'No analysis found' >&2 && exit 1
+            echo \"\$content\" > analysis-results.md
+            echo \"✅ Analysis saved to analysis-results.md\"
+          "
+
+      - name: Upload Analysis Results
+        uses: actions/upload-artifact@v3
+        with:
+          name: ai-analysis-results
+          path: analysis-results.md
+
+      # Alternative: Using the bash script file
+      # - name: Run AI Code Review
+      #   run: |
+      #     ai-pull-review-cli --mode localgit | ./scripts/parse-output.sh
+
+      # - name: Upload Results
+      #   uses: actions/upload-artifact@v3
+      #   with:
+      #     name: ai-analysis-results
+      #     path: analysis-results-*.md
