@@ -40,10 +40,10 @@ program
   .description('AI-powered pull request analysis')
   .version(version)
   .option('-C, --directory <dir>', 'Change to directory before performing any operations')
-  .option('-m, --mode <mode>', 'Analysis mode (github or localgit)', 'localgit')
-  .option('-p, --pr <number>', 'Pull request number (required for github mode)')
-  .option('-r, --repo <owner/repo>', 'Repository (required for github mode)')
-  .option('-t, --token <token>', 'GitHub token (required for github mode)', process.env.GITHUB_TOKEN)
+  .option('-m, --mode <mode>', 'Analysis mode (github, bitbucket, or localgit)', 'localgit')
+  .option('-p, --pr <number>', 'Pull request number (required for github or bitbucket mode)')
+  .option('-r, --repo <owner/repo>', 'Repository (required for github or bitbucket mode)')
+  .option('-t, --token <token>', 'GitHub token (required for github or bitbucket mode)', process.env.GIT_PROVIDER_TOKEN)
   .option('-k, --key <key>', 'Anthropic API key', process.env.ANTHROPIC_API_KEY)
   .option('--model <model>', 'Claude model to use', DEFAULT_MODEL)
   .option('--include <patterns>', 'File patterns to include (comma-separated)')
@@ -84,20 +84,20 @@ if (!options.key) {
   process.exit(1);
 }
 
-const mode = options.mode === 'localgit' ? 'localgit' : 'github';
+const mode = options.mode === 'localgit' ? 'localgit' : options.mode === 'bitbucket' ? 'bitbucket' : 'github';
 
 // Validate mode-specific requirements
-if (mode === 'github') {
+if (mode === 'github' || mode === 'bitbucket') {
   if (!options.token) {
-    console.error('Error: GitHub token is required for github mode. Set GITHUB_TOKEN env var or use --token');
+    console.error(`Error: token is required for ${mode} mode. Set GIT_PROVIDER_TOKEN env var or use --token`);
     process.exit(1);
   }
   if (!options.repo) {
-    console.error('Error: Repository is required for github mode. Use -r, --repo <owner/repo>');
+    console.error(`Error: Repository is required for ${mode} mode. Use -r, --repo <owner/repo>`);
     process.exit(1);
   }
   if (!options.pr) {
-    console.error('Error: Pull request number is required for github mode. Use -p, --pr <number>');
+    console.error(`Error: Pull request number is required for ${mode} mode. Use -p, --pr <number>`);
     process.exit(1);
   }
 }
@@ -126,12 +126,20 @@ const config: Config = {
           prNumber: parseInt(options.pr, 10),
         },
       }
-    : {
-        localgit: {
-          baseSha: options.baseSha || getDefaultBranch(workingDir),
-          headSha: options.headSha,
-        },
-      }),
+    : mode === 'bitbucket'
+      ? {
+          bitbucket: {
+            token: options.token,
+            repo: options.repo,
+            prId: parseInt(options.pr, 10),
+          },
+        }
+      : {
+          localgit: {
+            baseSha: options.baseSha || getDefaultBranch(workingDir),
+            headSha: options.headSha,
+          },
+        }),
 };
 
 analyzePR(config)

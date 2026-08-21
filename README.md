@@ -79,12 +79,12 @@ npx @diekotto/ai-pull-review-cli
 Usage: ai-pull-review-cli [options]
 
 Options:
-  -V, --version                       output the version number
-  -C, --directory <dir>               Change to directory before performing any operations
-  -m, --mode <mode>                   Analysis mode (github or localgit) (default: "localgit")
-  -p, --pr <number>                   Pull request number (required for github mode)
-  -r, --repo <owner/repo>            Repository (required for github mode)
-  -t, --token <token>                GitHub token (default: GITHUB_TOKEN env)
+  -V, --version                      Output the version number
+  -C, --directory <dir>              Change to directory before performing any operations
+  -m, --mode <mode>                  Analysis mode (github, bitbucket or localgit) (default: "localgit")
+  -p, --pr <number>                  Pull request number (required for github or bitbucket mode)
+  -r, --repo <owner/repo>            Repository (required for github or bitbucket mode)
+  -t, --token <token>                GitHub or Bitbucket token (default: GIT_PROVIDER_TOKEN env)
   -k, --key <key>                    Anthropic API key (default: ANTHROPIC_API_KEY env)
   --model <model>                    Claude model to use
   --include <patterns>               File patterns to include (comma-separated)
@@ -99,14 +99,14 @@ Options:
   --base-sha <sha>                   Base SHA or branch for local Git diff
   --head-sha <sha>                   Head SHA for local Git diff (default: "HEAD")
   --dry-run                          Show the prompt without sending to the model
-  -h, --help                         display help for command
+  -h, --help                         Display help for command
 ```
 
 #### Example Usage
 
 ```bash
 # Using environment variables
-export GITHUB_TOKEN=your_github_token
+export GIT_PROVIDER_TOKEN=your_github_or_bitbucket_token
 export ANTHROPIC_API_KEY=your_anthropic_key
 
 # Analyze a GitHub PR with context

@@ -6,6 +6,7 @@ import { loadCursorRulesFromDirectory, findMatchingRules } from './cursorRules';
 import { DiffSet, DiffSetEntry, GitProvider } from './gitProvider';
 import { GitHubDiffProvider } from './gitProviders/github';
 import { LocalGitDiffProvider } from './gitProviders/localgit';
+import { BitbucketDiffProvider } from './gitProviders/bitbucket';
 import { logger } from './utils/logger';
 import { globToRegex, stripPrefix } from './utils/glob';
 import { makeConciseFile, parsePatch } from './utils/diff';
@@ -204,6 +205,10 @@ export async function analyzePR(config: Config): Promise<void> {
   if (config.mode === 'github') {
     logger.debug('Using GitHub provider');
     provider = await GitHubDiffProvider.getInstance(config);
+    diff = await provider.getDiff();
+  } else if (config.mode === 'bitbucket') {
+    logger.debug('Using Bitbucket provider');
+    provider = await BitbucketDiffProvider.getInstance(config);
     diff = await provider.getDiff();
   } else {
     logger.debug('Using local Git provider');

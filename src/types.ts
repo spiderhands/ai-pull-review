@@ -28,6 +28,12 @@ export interface LocalGitConfig {
   headSha: string;
 }
 
+export interface BitbucketConfig {
+  token: string;
+  repo: string;
+  prId: number;
+}
+
 export interface CommitMessage {
   sha: string;
   message: string;
@@ -49,9 +55,10 @@ export interface Config {
   output: string;
   dryRun: boolean;
   workingDir: string;
-  mode: 'github' | 'localgit';
+  mode: 'github' | 'localgit' | 'bitbucket';
   github?: GitHubConfig;
   localgit?: LocalGitConfig;
+  bitbucket?: BitbucketConfig;
 }
 
 export interface FileObject {
